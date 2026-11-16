@@ -269,7 +269,7 @@ impl App {
         // Exclude the character's own collider so the sweep doesn't hit it.
         let char_collider = self.rapier.collider_handle(self.char_id);
 
-        // The escape hatch: borrow the live state, construct a
+        // Direct access through `with_state`: borrow the live state, construct a
         // QueryPipeline, ask the controller for the safe movement, and
         // return the resulting EffectiveCharacterMovement.
         let effective = self.rapier.with_state(|s| {
@@ -300,7 +300,7 @@ impl App {
         // Force the dirty `world_transform` to be recomputed now, before
         // `runtime.step` reads it in the Prepare phase. The runtime only
         // calls `update_transforms` after writebacks, and this example has
-        // no dynamic bodies generating writebacks -- without this call the
+        // no dynamic bodies generating writebacks; without this call the
         // Prepare phase keeps reading the stale (initial) world_transform
         // and the rapier kinematic body never moves.
         self.scene.update_transforms();

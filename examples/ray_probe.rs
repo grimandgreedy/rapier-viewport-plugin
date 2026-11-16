@@ -1,14 +1,13 @@
 //! A ray is cast from the camera straight ahead every frame. The body it
 //! hits is highlighted; click or press space to mark it permanently black.
 //!
-//! Demonstrates the **escape-hatch** pattern: the plugin's curated API does
-//! not include a raycast wrapper. Instead, `with_state` gives temporary
+//! The plugin has no raycast wrapper. Instead, `with_state` gives temporary
 //! immutable access to the underlying `RapierState`, where we construct a
 //! `QueryPipeline` via `BroadPhaseBvh::as_query_pipeline(...)` and call
 //! rapier's own `cast_ray_and_get_normal` directly. The hit collider is
 //! translated back to a `NodeId` through `state.node_for_collider(handle)`.
 //!
-//! For UI mouse-click selection use viewport-lib's pick API instead -- this
+//! For UI mouse-click selection use viewport-lib's pick API instead; this
 //! is the pattern for game-logic raycasts (AI sight-lines, projectile
 //! pre-checks, character grounding).
 //!
@@ -260,7 +259,7 @@ impl App {
         // would deadlock.
         let floor_collider = self.rapier.collider_handle(self.floor_id);
 
-        // The escape-hatch raycast. Three things happening here:
+        // The raycast, through `with_state`. Three things happening here:
         //   1. Build a QueryFilter that excludes the floor.
         //   2. Borrow a transient QueryPipeline from the broad phase.
         //   3. Cast, then translate the hit ColliderHandle back to a NodeId.

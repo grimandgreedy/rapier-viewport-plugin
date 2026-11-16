@@ -1,4 +1,5 @@
-//! The `with_*_mut` and `with_state` escape hatches return `None` for unknown
+//! The direct-access methods `with_body_mut`, `with_collider_mut` and
+//! `with_state` return `None` for unknown
 //! nodes, return the closure's value for known ones, and mutations applied
 //! inside the closure persist in the rapier state.
 

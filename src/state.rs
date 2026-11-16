@@ -27,7 +27,7 @@ use viewport_lib::NodeId;
 /// not a runtime switch.
 ///
 /// Fields are public; reach in via [`crate::RapierPlugin::with_state_mut`]
-/// for anything not covered by the curated handle API.
+/// for anything the [`crate::RapierPlugin`] methods do not cover.
 pub struct RapierState {
     pub integration_params: IntegrationParameters,
     pub pipeline: PhysicsPipeline,

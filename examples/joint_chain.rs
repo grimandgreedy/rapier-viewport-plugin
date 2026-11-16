@@ -2,14 +2,14 @@
 //! (hinge) joints rotating around the Y axis. Press space to kick the
 //! bottom link sideways.
 //!
-//! Demonstrates the **escape hatches** end-to-end on a realistic feature
-//! (joints) that the plugin does not curate:
+//! Shows direct access to rapier for joints, which the plugin has no
+//! wrapper for:
 //!
 //! - `body_handle(node_id)` translates the scene's `NodeId`s to rapier
 //!   `RigidBodyHandle`s. Joints require handles, not NodeIds.
 //! - `with_state_mut(|s| { ... s.impulse_joints.insert(...) ... })`
-//!   inserts the joints into `RapierState::impulse_joints` directly --
-//!   no `RapierJointDesc`, no `add_joint`, just rapier's own builders.
+//!   inserts the joints into `RapierState::impulse_joints` directly
+//!   with rapier's own builders.
 //! - `with_body_mut(id, |body| body.apply_impulse(...))` kicks the
 //!   bottom link without us writing an `apply_impulse` wrapper.
 //!
@@ -157,7 +157,7 @@ impl App {
 
         // ---- Anchor: a fixed body at the origin with no visible mesh. ------
         // Its collider is a tiny sensor so it can't physically interact with
-        // the chain -- it exists only as the joint's parent body.
+        // the chain: it exists only as the joint's parent body.
         self.anchor_id = self
             .scene
             .add(None, glam::Mat4::IDENTITY, MaterialId::DEFAULT);
@@ -191,10 +191,10 @@ impl App {
             self.chain_ids.push(id);
         }
 
-        // ---- Joints: this is the escape-hatch path. -----------------------
-        // Joints aren't part of the curated API. We translate the scene
+        // ---- Joints, through `with_state_mut`. ----------------------------
+        // The plugin has no joint wrapper. We translate the scene
         // NodeIds to rapier RigidBodyHandles via `body_handle` *before*
-        // entering `with_state_mut` -- calling a plugin method from inside
+        // entering `with_state_mut`: calling a plugin method from inside
         // the closure would deadlock the state mutex.
         let anchor_handle = self.rapier.body_handle(self.anchor_id).expect("anchor");
         let link_handles: Vec<_> = self

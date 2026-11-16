@@ -1,22 +1,33 @@
 //! Rapier 3D physics plugin for viewport-lib.
 //!
-//! Wraps [`rapier3d`] behind the [`RuntimePlugin`](viewport_lib::RuntimePlugin)
-//! trait so it runs inside a `ViewportRuntime` alongside any other viewport-lib
-//! plugin. The crate is intentionally a thin adapter: it owns the lifecycle
-//! integration and the `NodeId` translation layer, and re-exports [`rapier3d`]
-//! and [`parry3d`] so consumers use rapier's own types and builders directly.
+//! A thin adapter that runs [`rapier3d`] inside a `ViewportRuntime` as two
+//! [`RuntimePlugin`](viewport_lib::RuntimePlugin)s and maps scene `NodeId`s to
+//! rapier body and collider handles. It re-exports [`rapier3d`] and
+//! [`parry3d`], and you build bodies and colliders with rapier's own types.
 //!
 //! # Quick start
 //!
-//! ```rust,ignore
-//! use rapier_viewport_plugin::{RapierPlugin, RapierContactEvent, rapier3d::prelude::*};
-//! use viewport_lib::{FixedTimestep, ViewportRuntime};
+//! ```rust
+//! use rapier_viewport_plugin::{
+//!     parry3d::shape::SharedShape,
+//!     rapier3d::prelude::{ActiveEvents, ColliderBuilder, RigidBodyBuilder},
+//!     RapierPlugin,
+//! };
+//! use viewport_lib::{FixedTimestep, MaterialId, Scene, ViewportRuntime};
+//!
+//! let mut scene = Scene::new();
+//! let floor_id = scene.add(None, glam::Mat4::IDENTITY, MaterialId::DEFAULT);
+//! let box_id = scene.add(
+//!     None,
+//!     glam::Mat4::from_translation(glam::Vec3::new(0.0, 0.0, 5.0)),
+//!     MaterialId::DEFAULT,
+//! );
 //!
 //! let mut rapier = RapierPlugin::new();
 //!
 //! // Build bodies and colliders with rapier's own builders.
 //! let floor_body = RigidBodyBuilder::fixed().build();
-//! let floor_collider = ColliderBuilder::halfspace(Vector::z_axis()).build();
+//! let floor_collider = ColliderBuilder::new(SharedShape::halfspace(glam::Vec3::Z)).build();
 //! rapier.add_body(floor_id, floor_body, floor_collider);
 //!
 //! let box_body = RigidBodyBuilder::dynamic()
@@ -34,15 +45,17 @@
 //!     .with_plugin(prepare)
 //!     .with_plugin(simulate);
 //!
-//! // Per-frame:
+//! // Each frame:
 //! //   let output = runtime.step(&mut scene, &mut selection, &frame_ctx);
 //! //   for ev in output.events.drain::<RapierContactEvent>() { ... }
+//! # let _ = runtime;
 //! ```
 //!
-//! For anything not in the curated API -- impulses, velocity get/set, joints,
-//! collision groups, sensor flags, locked axes, the query pipeline, character
-//! controllers, etc. -- reach in through [`RapierPlugin::with_body_mut`],
-//! [`RapierPlugin::with_collider_mut`], or [`RapierPlugin::with_state_mut`].
+//! For impulses, velocities, joints, collision groups, sensor flags, locked
+//! axes, spatial queries and the rest of rapier, use
+//! [`RapierPlugin::with_body_mut`], [`RapierPlugin::with_collider_mut`] or
+//! [`RapierPlugin::with_state_mut`], which give direct access to rapier's own
+//! types.
 //!
 //! # Architecture
 //!
@@ -70,6 +83,6 @@ pub use state::RapierState;
 pub use rapier3d;
 
 /// Re-export of the [`parry3d`] crate (rapier's collision-detection backend).
-/// Useful for constructing custom shapes or query filters to pass through the
-/// escape hatches on [`RapierPlugin`].
+/// Useful for building shapes and rays to use inside
+/// [`RapierPlugin::with_state`] and the other `with_*` methods.
 pub use parry3d;

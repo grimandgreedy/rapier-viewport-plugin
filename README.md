@@ -1,15 +1,11 @@
 # rapier-viewport-plugin
 
-This is a small adapter crate. It does two things:
+Rapier 3D physics for viewport-lib scenes, as a pair of `RuntimePlugin`s.
 
-1. Implements viewport-lib's `RuntimePlugin` trait so rapier runs inside a `ViewportRuntime` alongside any other plugin, on its fixed-timestep loop.
-2. Keeps a `NodeId <-> Handle` map so you address bodies by the same `viewport_lib::NodeId` you use for scene nodes everywhere else.
+- Rapier steps inside a `ViewportRuntime` alongside any other plugin, on its fixed-timestep loop.
+- A `NodeId <-> Handle` map lets you address bodies by the same `viewport_lib::NodeId` you use for scene nodes.
 
 Everything else is rapier, used directly through its own builders. The crate re-exports `rapier3d` and `parry3d` at the crate root so you don't manage those dependencies separately. It does not wrap the rapier API: you build bodies and colliders with rapier's `RigidBodyBuilder` / `ColliderBuilder` and reach the rest of rapier through the `with_*` methods below.
-
-[rapier]: https://github.com/dimforge/rapier
-
-[vp]: https://github.com/grimandgreedy/viewport-lib
 
 ## Using it
 
@@ -59,14 +55,13 @@ The two plugins do their work automatically:
 
 ## Reaching the rest of rapier
 
-The handle has a few lifecycle methods plus three ways to get at rapier's own types directly. Together they reach the entire rapier API.
-
+The handle has a few lifecycle methods plus three methods that give direct access to rapier's own types.
 
 | Access | Methods | Use when |
 |---|---|---|
 | Lifecycle | `add_body`, `remove_body`, `clear_bodies`, `body_handle`, `collider_handle`, `into_plugins` | Registering bodies and looking up handles; the common path |
-| Per body | `with_body_mut(node, |b| ...)`, `with_collider_mut(node, |c| ...)` | Apply impulses, set velocities, lock axes, flip the sensor flag, change collision groups |
-| Full state | `with_state_mut(|s| ...)`, `with_state(|s| ...)` | Joints (`s.impulse_joints`), spatial queries (`s.broad_phase.as_query_pipeline(...)`), character controller, vehicle controller, diagnostics |
+| Per body | `with_body_mut`, `with_collider_mut` | Apply impulses, set velocities, lock axes, flip the sensor flag, change collision groups |
+| Full state | `with_state_mut`, `with_state` | Joints (`s.impulse_joints`), spatial queries (`s.broad_phase.as_query_pipeline(...)`), the character controller |
 
 Apply an impulse:
 
@@ -76,8 +71,7 @@ rapier.with_body_mut(ball_id, |body| {
 });
 ```
 
-Add a revolute joint, using `body_handle` to translate `NodeId`s to rapier
-handles:
+Add a revolute joint, using `body_handle` to translate `NodeId`s to rapier handles:
 
 ```rust
 use rapier_viewport_plugin::rapier3d::prelude::*;
@@ -85,9 +79,9 @@ use rapier_viewport_plugin::rapier3d::prelude::*;
 let h_parent = rapier.body_handle(parent_node).unwrap();
 let h_child = rapier.body_handle(child_node).unwrap();
 rapier.with_state_mut(|s| {
-    let joint = RevoluteJointBuilder::new(Vector::y_axis())
-        .local_anchor1([0.0, 0.0, 0.0].into())
-        .local_anchor2([0.0, 1.0, 0.0].into())
+    let joint = RevoluteJointBuilder::new(glam::Vec3::Y)
+        .local_anchor1(glam::Vec3::ZERO)
+        .local_anchor2(glam::Vec3::new(0.0, 0.0, 1.0))
         .build();
     s.impulse_joints.insert(h_parent, h_child, joint, true);
 });
@@ -129,21 +123,7 @@ cargo run --example collision_groups
 cargo run --example character_controller
 ```
 
-### Not shown by an example yet
-
-These rapier features work through the plugin (everything is reachable via `with_state`) but don't have a dedicated example yet:
-
-- Other joint types (Fixed, Prismatic, Spherical, Rope/Distance, Generic 6-DOF,
-  motors and limits)
-- `DynamicRayCastVehicleController`
-- Compound colliders, `Heightfield`, `TriMesh`, `ConvexHull`
-- Continuous collision detection for tunnelling prevention
-- Locked translation / rotation axes
-- Continuous forces / torques (rather than the impulse path)
-- Sleeping / islands inspection
-- `PhysicsPipeline::counters` for step diagnostics
-
-The patterns above generalise: joint variants follow `joint_chain`, vehicle and character follow `character_controller`, continuous forces follow the `with_body_mut` pattern in `joint_chain`'s `kick()`.
+`with_state_mut` exposes the whole `RapierState`, so other rapier features are reached the same way; they have no example here.
 
 ## Versions
 
@@ -156,6 +136,4 @@ The patterns above generalise: joint variants follow `joint_chain`, vehicle and 
 
 ## License
 
-`viewport-lib-wind` is a part of the viewport-lib ecosystem.
-
-GPL-3.0
+GPL-3.0-only. See [LICENSE](LICENSE).

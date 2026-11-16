@@ -86,7 +86,7 @@ fn dynamic_body_is_not_overwritten_by_scene_position() {
     // Build a dynamic body at (10, 0, 0); meanwhile pretend the user (or some
     // other system) wrote (99, 99, 99) into the scene node. Without gravity
     // the body should stay near its rapier position, not jump to the scene
-    // position -- prepare must skip dynamic bodies.
+    // position: prepare must skip dynamic bodies.
     let mut scene = Scene::new();
     let mut selection = Selection::new();
     let mut plugin = RapierPlugin::new().with_gravity(glam::Vec3::ZERO);

@@ -1,4 +1,4 @@
-//! Raycast through the escape hatch: construct a `QueryPipeline` inside
+//! Raycast through direct state access: construct a `QueryPipeline` inside
 //! `with_state` and translate the hit collider handle back to a `NodeId`.
 //! This mirrors what `examples/ray_probe.rs` does in the real app.
 

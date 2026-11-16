@@ -4,7 +4,7 @@
 //!
 //! Demonstrates:
 //!
-//! - `ColliderBuilder::sensor(true)` -- a "ghost" collider that produces
+//! - `ColliderBuilder::sensor(true)`: a "ghost" collider that produces
 //!   events but no contact forces.
 //! - `ActiveEvents::COLLISION_EVENTS` on both the sensor and the bodies
 //!   you want to track.
@@ -214,7 +214,7 @@ impl App {
 
         // ---- Falling balls. -----------------------------------------------
         // Both the sensor and the ball need ActiveEvents::COLLISION_EVENTS
-        // for an event to be emitted -- rapier fires the event if *either*
+        // for an event to be emitted: rapier fires the event if *either*
         // collider has the flag, so we set it on the balls too to be safe.
         self.ball_ids.clear();
         for i in 0..BALL_COUNT {

@@ -76,8 +76,8 @@ fn remove_preserves_remaining_insertion_order() {
 
 #[test]
 fn writeback_order_matches_insertion_order() {
-    // Run a step and verify that the writeback iteration -- which the
-    // simulate plugin drives off `node_to_body.iter()` -- produces the
+    // Run a step and verify that the writeback iteration (which the
+    // simulate plugin drives off `node_to_body.iter()`) produces the
     // bodies in the order they were registered.
     let mut scene = Scene::new();
     let mut selection = Selection::new();

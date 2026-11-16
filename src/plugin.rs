@@ -44,13 +44,17 @@ fn lock_state(state: &Mutex<RapierState>) -> MutexGuard<'_, RapierState> {
 /// # Usage
 ///
 /// ```rust,ignore
-/// use rapier_viewport_plugin::{RapierPlugin, rapier3d::prelude::*};
+/// use rapier_viewport_plugin::{
+///     parry3d::shape::SharedShape,
+///     rapier3d::prelude::*,
+///     RapierPlugin,
+/// };
 ///
 /// let mut rapier = RapierPlugin::new();
 ///
 /// // Build bodies and colliders using rapier's own builders.
 /// let floor_body = RigidBodyBuilder::fixed().build();
-/// let floor_collider = ColliderBuilder::halfspace(Vector::z_axis()).build();
+/// let floor_collider = ColliderBuilder::new(SharedShape::halfspace(glam::Vec3::Z)).build();
 /// rapier.add_body(floor_id, floor_body, floor_collider);
 ///
 /// let box_body = RigidBodyBuilder::dynamic()
@@ -65,8 +69,8 @@ fn lock_state(state: &Mutex<RapierState>) -> MutexGuard<'_, RapierState> {
 /// let (prepare, simulate) = rapier.clone().into_plugins();
 /// ```
 ///
-/// For anything not in the curated API (joints, locked axes, sensor flags,
-/// collision groups, the query pipeline, etc.) use the escape hatches:
+/// For joints, locked axes, sensor flags, collision groups, spatial queries
+/// and the rest of rapier, use the direct-access methods:
 /// [`with_body_mut`](Self::with_body_mut), [`with_collider_mut`](Self::with_collider_mut),
 /// [`with_state_mut`](Self::with_state_mut), and [`with_state`](Self::with_state).
 #[derive(Clone)]
@@ -118,7 +122,7 @@ impl RapierPlugin {
     }
 
     // ------------------------------------------------------------------
-    // Handle accessors + escape hatches
+    // Handle accessors and direct access
     // ------------------------------------------------------------------
 
     /// Look up the rapier [`RigidBodyHandle`] for a registered body.
@@ -165,11 +169,11 @@ impl RapierPlugin {
     }
 
     /// Run a closure with mutable access to the entire [`RapierState`]. Use
-    /// this for anything the curated API does not cover: joints, spatial
+    /// this for anything the other methods do not cover: joints, spatial
     /// queries against the broad phase, character controllers, etc.
     ///
     /// Note: the internal mutex is held for the duration of `f`. Do not call
-    /// back into other [`RapierPlugin`] methods from inside the closure -- that
+    /// back into other [`RapierPlugin`] methods from inside the closure: that
     /// will deadlock.
     pub fn with_state_mut<R>(&mut self, f: impl FnOnce(&mut RapierState) -> R) -> R {
         f(&mut lock_state(&self.state))

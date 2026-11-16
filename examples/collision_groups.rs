@@ -71,7 +71,7 @@ const BALL_RADIUS: f32 = 0.35;
 const BALLS_PER_GROUP: usize = 6;
 
 /// Half-width of the containment pit. The walls keep all colours in a
-/// shared volume so they can't drift apart -- which is what makes the
+/// shared volume so they can't drift apart, which is what makes the
 /// filtering visible (different colours intersect; same colours can't).
 const PIT_HALF: f32 = 1.4;
 const WALL_HEIGHT: f32 = 1.8;
@@ -182,7 +182,7 @@ impl App {
 
         // ---- Pit walls: in every group so they constrain every ball. -----
         // Keeping the balls in a small shared volume is what makes the
-        // filtering effect visible -- different-colour balls end up at the
+        // filtering effect visible: different-colour balls end up at the
         // same XY position, intersecting each other, because they don't
         // push each other apart.
         self.wall_ids.clear();
@@ -222,7 +222,7 @@ impl App {
         // Spawning in an interleaved column means balls of different colours
         // occupy the *same* vertical space. Same-colour balls collide and
         // stack; different-colour balls pass through each other and end up
-        // intersecting in the pile -- which is precisely the effect the
+        // intersecting in the pile, which is precisely the effect the
         // demo is here to show.
         let groups_by_layer = [Group::GROUP_1, Group::GROUP_2, Group::GROUP_3];
 
@@ -232,7 +232,7 @@ impl App {
             let layer = i % groups_by_layer.len();
             let group = groups_by_layer[layer];
             // collision_groups: this collider is in `group`; it filters
-            // `group` too -- only collides with same-group colliders (the
+            // `group` too: only collides with same-group colliders (the
             // walls and floor are in InteractionGroups::all() so they hit
             // every colour).
             let groups = InteractionGroups::new(

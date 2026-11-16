@@ -1,7 +1,7 @@
-//! If a closure passed to one of the escape hatches panics while holding
-//! the lock, the plugin's mutex becomes poisoned. The next plugin call
-//! should still succeed -- the `lock_state` helper recovers transparently
-//! via `into_inner`.
+//! If a closure passed to `with_state_mut` (or another `with_*` method)
+//! panics while holding the lock, the plugin's mutex becomes poisoned. The
+//! next plugin call should still succeed: the `lock_state` helper recovers
+//! through `into_inner`.
 
 mod common;
 
