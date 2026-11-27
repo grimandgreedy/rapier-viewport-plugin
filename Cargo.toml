@@ -15,13 +15,57 @@ publish = true
 exclude = ["examples/", "docs/", "LOG.md", "capability-coverage.md"]
 
 [dependencies]
-viewport-lib = "0.24"
+# `default-features = false` so the wgpu leg comes from this crate's own leg
+# features; a host on wgpu 29 or 30 turns default features off and names its leg.
+viewport-lib = { version = "0.24", default-features = false }
 rapier3d = { version = "0.32", features = ["default"] }
 parry3d = "0.26"
 glam = { version = "=0.30.10", features = ["bytemuck"] }
 indexmap = "2"
 
-# Examples are autodiscovered from examples/. They pull in eframe/wgpu and are
-# excluded from the published package to keep it lean; run them from the repo.
+# The examples pull in eframe and are excluded from the published package to
+# keep it lean; run them from the repo. eframe 0.33 embeds wgpu 27, so they
+# need the default leg.
 [dev-dependencies]
 eframe = { version = "=0.33.3", default-features = false, features = ["wgpu", "default_fonts"] }
+
+[features]
+default = ["wgpu27", "serde"]
+# One wgpu leg, forwarded to viewport-lib. Enable exactly one. `serde` is on by
+# default because viewport-lib turns it on by default.
+wgpu27 = ["viewport-lib/wgpu27"]
+wgpu29 = ["viewport-lib/wgpu29"]
+wgpu30 = ["viewport-lib/wgpu30"]
+serde = ["viewport-lib/serde"]
+
+[[example]]
+name = "bouncing_spheres"
+required-features = ["wgpu27"]
+
+[[example]]
+name = "character_controller"
+required-features = ["wgpu27"]
+
+[[example]]
+name = "collision_groups"
+required-features = ["wgpu27"]
+
+[[example]]
+name = "falling_stack"
+required-features = ["wgpu27"]
+
+[[example]]
+name = "joint_chain"
+required-features = ["wgpu27"]
+
+[[example]]
+name = "kinematic_pusher"
+required-features = ["wgpu27"]
+
+[[example]]
+name = "ray_probe"
+required-features = ["wgpu27"]
+
+[[example]]
+name = "sensor_trigger"
+required-features = ["wgpu27"]
