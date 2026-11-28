@@ -129,6 +129,7 @@ cargo run --example character_controller
 
 | rapier-viewport-plugin | viewport-lib |
 | --- | --- |
+| 0.3.1 | 0.24 |
 | 0.3.0 | 0.24 |
 | 0.2.0 | 0.23 |
 | 0.1.1 | 0.20 |

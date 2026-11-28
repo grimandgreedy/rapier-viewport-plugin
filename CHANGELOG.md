@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.1]
+
+- New `wgpu27`, `wgpu29` and `wgpu30` features forward the wgpu version choice to viewport-lib, plus a `serde` feature forwarded the same way. The defaults are `wgpu27` and `serde`, which match the previous behaviour. To build against wgpu 29 or 30, turn off default features and enable that one.
+- The examples need the `wgpu27` feature, since eframe 0.33 embeds wgpu 27.
+
 ## [0.3.0]
 
 - Update to viewport-lib 0.24. The examples submit `MeshItem`, viewport-lib's new name for `SceneRenderItem`.
